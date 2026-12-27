@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b7cff"/><stop offset="1" stop-color="#2a1c86"/></linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b3bddb"/></linearGradient>
+    <linearGradient id="bevel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d99c2"/><stop offset="1" stop-color="#eef1fb"/></linearGradient>
+    <radialGradient id="glass" cx="512" cy="560" r="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3a2f6e"/><stop offset="1" stop-color="#0d0b2b"/></radialGradient>
+    <linearGradient id="sand" x1="0" y1="350" x2="0" y2="670" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd668"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
+  <circle cx="512" cy="530" r="312" fill="#150c55" fill-opacity="0.28"/>
+  <g fill="#d3daee">
+    <rect x="462" y="182" width="100" height="660" rx="30"/>
+    <rect x="462" y="182" width="100" height="660" rx="30" transform="rotate(60 512 512)"/>
+    <rect x="462" y="182" width="100" height="660" rx="30" transform="rotate(120 512 512)"/>
+  </g>
+  <circle cx="512" cy="512" r="296" fill="url(#ring)"/>
+  <circle cx="512" cy="512" r="230" fill="url(#bevel)"/>
+  <circle cx="512" cy="512" r="212" fill="url(#glass)"/>
+  <path d="M424 376 H600 V400 C600 462 540 482 540 512 C540 542 600 562 600 624 V648 H424 V624 C424 562 484 542 484 512 C484 482 424 462 424 400 Z" fill="#ffffff" fill-opacity="0.24"/>
+  <path d="M446 430 H578 C566 466 524 480 520 512 V572 C548 582 582 604 584 648 H440 C442 604 476 582 504 572 V512 C500 480 458 466 446 430 Z" fill="url(#sand)"/>
+  <rect x="396" y="346" width="232" height="38" rx="19" fill="#ffffff"/>
+  <rect x="396" y="640" width="232" height="38" rx="19" fill="#ffffff"/>
+</svg>

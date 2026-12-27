@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Show daily YouTube use and set the night block, through AdGuard Home's local API."""
+import argparse
+import json
+import os
+import re
+import sys
+import urllib.parse
+import urllib.request
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+API = "http://127.0.0.1:8053/control/"
+ZONE_NAME = os.environ["TZ"]
+ZONE = ZoneInfo(ZONE_NAME)
+DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+# Video files come from googlevideo.com. Thumbnails and embeds on other sites do not count as watching.
+VIDEO_DOMAIN = "googlevideo.com"
+# Lookups closer together than this are one sitting. Each sitting also gets TAIL added,
+# because the last lookup happens before the last of the video plays.
+GAP = timedelta(minutes=10)
+TAIL = timedelta(minutes=2)
+
+
+def call(path, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    request = urllib.request.Request(
+        API + path, data, {"Content-Type": "application/json"}, method="PUT" if data else "GET"
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:
+        text = response.read()
+    return json.loads(text) if text.strip() else None
+
+
+def log_entries(since, **filters):
+    """Yield (local time, client, blocked), newest first."""
+    older_than = ""
+    while True:
+        query = urllib.parse.urlencode({**filters, "limit": 500, "older_than": older_than})
+        page = call("querylog?" + query)
+        for entry in page["data"] or []:
+            # Go writes nanoseconds, which older Pythons reject.
+            when = datetime.fromisoformat(re.sub(r"(\.\d{6})\d+", r"\1", entry["time"])).astimezone(ZONE)
+            if when < since:
+                return
+            yield when, entry["client"], entry["reason"] == "FilteredBlockedService"
+        older_than = page["oldest"]
+        if not older_than:
+            return
+
+
+def watch_time(times):
+    """Return {date: timedelta} for one device's sorted lookup times, split at midnight."""
+    totals = defaultdict(timedelta)
+    sittings = []
+    for when in times:
+        if sittings and when - sittings[-1][1] <= GAP:
+            sittings[-1][1] = when
+        else:
+            sittings.append([when, when])
+    for start, last in sittings:
+        end = last + TAIL
+        while start.date() < end.date():
+            midnight = datetime.combine(start.date() + timedelta(days=1), datetime.min.time(), ZONE)
+            totals[start.date()] += midnight - start
+            start = midnight
+        totals[start.date()] += end - start
+    return totals
+
+
+def usage(days):
+    today = datetime.now(ZONE).date()
+    first = today - timedelta(days=days - 1)
+    since = datetime.combine(first, datetime.min.time(), ZONE)
+    watched, blocked = defaultdict(list), Counter()
+    for when, client, was_blocked in log_entries(since, search=VIDEO_DOMAIN):
+        if not was_blocked:
+            watched[client].append(when)
+    for when, client, _ in log_entries(since, response_status="blocked_services"):
+        blocked[when.date(), client] += 1
+    minutes = {
+        (day, client): round(total.total_seconds() / 60)
+        for client, times in watched.items()
+        for day, total in watch_time(sorted(times)).items()
+    }
+    print(f"{'Day':<16}{'Device':<18}{'Watched (est.)':<18}Blocked lookups")
+    for offset in range(days):
+        day = today - timedelta(days=offset)
+        rows = sorted({client for d, client in [*minutes, *blocked] if d == day})
+        for client in rows or ["-"]:
+            total = minutes.get((day, client), 0)
+            print(f"{day:%a %d %b %Y} {client:<18}{f'{total // 60}h {total % 60:02}m':<18}{blocked[day, client]}")
+
+
+def parse_time(text):
+    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", text):
+        raise argparse.ArgumentTypeError("use HH:MM, such as 22:00")
+    return int(text[:2]) * 60 + int(text[3:])
+
+
+def set_hours(start, end):
+    # AdGuard Home stores one allowed period per day, so it runs from the block's end to its start.
+    allowed_until = start or 24 * 60
+    if end >= allowed_until:
+        sys.exit("The block must run past midnight or start at 00:00, such as 22:00 06:00.")
+    period = {"start": end * 60_000, "end": allowed_until * 60_000}
+    call(
+        "blocked_services/update",
+        {"ids": call("blocked_services/get")["ids"], "schedule": {"time_zone": ZONE_NAME, **{day: period for day in DAYS}}},
+    )
+
+
+def show_hours():
+    schedule = call("blocked_services/get")["schedule"]
+    clock = lambda ms: f"{ms // 3_600_000 % 24:02}:{ms // 60_000 % 60:02}"
+    for day in DAYS:
+        if day in schedule:
+            print(f"{day}: allowed {clock(schedule[day]['start'])} to {clock(schedule[day]['end'])}")
+        else:
+            print(f"{day}: blocked all day")
+    print(f"time zone: {schedule['time_zone']}")
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+commands = parser.add_subparsers(dest="command", required=True)
+usage_parser = commands.add_parser("usage", help="estimated YouTube time per day and device")
+usage_parser.add_argument("days", nargs="?", type=int, default=7, help="how many days to show (default 7, kept for 90)")
+hours_parser = commands.add_parser("hours", help="show the block, or set it: hours 22:00 06:00")
+hours_parser.add_argument("block", nargs="*", type=parse_time, metavar="START END")
+args = parser.parse_args()
+
+if args.command == "usage":
+    usage(args.days)
+else:
+    if len(args.block) == 2:
+        set_hours(*args.block)
+    elif args.block:
+        parser.error("hours needs both a start and an end, such as 22:00 06:00")
+    show_hours()

@@ -1,0 +1,19 @@
+services:
+  dns:
+    build: .
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:?Set TZ in .env, such as Europe/London}
+    ports:
+      # The LAN address only. On every address, a server on the internet would answer DNS for anyone.
+      - "${LAN_IP:?Set LAN_IP in .env to this machine's address, such as 192.168.1.50}:53:53/tcp"
+      - "${LAN_IP}:53:53/udp"
+      # The web page has no login, so only this machine can open it.
+      - "127.0.0.1:8053:8053/tcp"
+    volumes:
+      - conf:/opt/adguardhome/conf
+      - work:/opt/adguardhome/work
+
+volumes:
+  conf:
+  work:

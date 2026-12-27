@@ -1,0 +1,115 @@
+<img src="Icon.svg" width="96" alt="">
+
+# Airlock
+
+Airlock gets in the way of YouTube Shorts, and makes you rest while your code compiles.
+
+> **This project is unmaintained.** I built it for myself with [Amp](https://ampcode.com) and published it in case it helps you. I don't plan to fix issues or review pull requests. Fork it and make it yours.
+
+It has three parts. Use any of them on their own.
+
+| Part | What it does | Needs |
+| --- | --- | --- |
+| [Mac app and Safari extension](#mac-app-and-safari-extension) | Shorts pop-up, breaks during builds, no breaks during chess | Apple silicon Mac, macOS 27, Xcode. [LookAway](https://lookaway.com) 2.4.6 or later for the breaks |
+| [Chrome extension](#chrome-extension) | Shorts pop-up only, plus a wait before you can switch it off | Chrome, including on a Chromebook |
+| [DNS server](#dns-server) | Logs YouTube use and blocks all of YouTube at night, for every device you point at it | An always-on Linux machine with Docker, such as a Raspberry Pi. Docker Engine 28 or later |
+
+![The pop-up asks you to type a sentence before a Short plays](docs/shorts.png)
+
+- **Shorts:** you type one sentence to enter Shorts and another after every Short. Pasting is blocked. From 22:00 to 06:00 the answer is just "no."
+- **Builds:** switch away from an app that is still compiling, testing or installing, and a LookAway break starts. It ends when the job does, or after 30 minutes. If you skip it, it comes back.
+- **Chess:** breaks wait until your timed chess.com game is over.
+
+## Mac app and Safari extension
+
+1. For a signature Safari accepts permanently, open Xcode > Settings > Accounts, add your Apple ID, then choose Manage Certificates > + > Apple Development.
+2. Open LookAway, then build and install Airlock:
+
+   ```sh
+   git clone https://github.com/Spacexplorer11/airlock.git
+   cd airlock
+   ./build.sh
+   cp -R build/Airlock.app /Applications/
+   open /Applications/Airlock.app
+   ```
+
+3. Allow Airlock to control LookAway when macOS asks. It needs no other permission.
+4. In Safari > Settings > Extensions, turn on Airlock and allow it on youtube.com and chess.com.
+
+Without a certificate, `build.sh` still works, but Safari does not load the extension until you allow it: in Safari > Settings > Advanced, turn on **Show features for web developers**, then tick **Allow unsigned extensions** in the Developer tab. Safari forgets this when it quits.
+
+Airlock lives in the menu bar as an hourglass and opens at login. It writes why each break started to `~/Library/Logs/Airlock.log`. Those entries include the commands you ran, so read the file before sharing it.
+
+To remove it, quit it from the menu bar and delete `/Applications/Airlock.app`, `~/Library/Logs/Airlock.log` and `~/Library/Logs/Airlock.old.log`.
+
+## Chrome extension
+
+1. Download [airlock-chrome.zip](https://github.com/Spacexplorer11/airlock/releases/latest/download/airlock-chrome.zip) and unzip it somewhere you will keep it. You can also build it with `./chrome/build.sh`.
+2. Open `chrome://extensions` and turn on Developer mode.
+3. Click **Load unpacked** and choose the `airlock-chrome` folder.
+4. Within 5 minutes, open Airlock's Details and turn on **Allow in Incognito**. After that the page locks.
+
+![Opening the extensions page asks for a sentence and a 10 minute wait](docs/chrome-lock.png)
+
+To open `chrome://extensions` again, you type a sentence and wait 10 minutes. This slows you down but cannot stop you: Chrome's puzzle-piece menu can still remove the extension, and guest mode does not have it.
+
+Chrome warns that Airlock can read your browsing history. It uses that only to notice the extensions page, and sends nothing anywhere.
+
+## DNS server
+
+A browser extension is easy to switch off, so this blocks YouTube on the network instead. It is [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome), an alternative to Pi-hole with a scheduled YouTube block built in.
+
+1. Check that `docker version` says 28 or later. Older versions let other devices on your network open the admin page, which has no login.
+2. Give the machine a fixed address in your router. Then, on that machine:
+
+   ```sh
+   git clone https://github.com/Spacexplorer11/airlock.git
+   cd airlock/dns
+   cp .env.example .env
+   ```
+
+3. Edit `.env`: set `LAN_IP` to the machine's address and `TZ` to your time zone.
+4. Start it:
+
+   ```sh
+   docker compose up -d --build
+   ```
+
+5. Set your devices' DNS to that address, **as the only server**. With a second one in the list, devices can get round the block. On a Mac:
+
+   ```sh
+   sudo networksetup -setdnsservers Wi-Fi 192.168.1.50
+   ```
+
+**If this machine is off, devices using it can't load websites.** To undo the Mac setting, run the same command with `empty` in place of the address.
+
+YouTube is blocked from 22:00 to 06:00. In the `dns` folder:
+
+```sh
+docker compose exec dns youtube-block usage               # estimated time per day and device
+docker compose exec dns youtube-block hours 23:00 07:00   # change the hours
+```
+
+After changing `TZ` in `.env`, run `docker compose up -d`, then set the hours again. That moves the block to the new time zone.
+
+- **Usage is an estimate** based on lookups of YouTube's video servers.
+- **It logs every site each device looks up**, for 90 days. Tell the people you share the network with.
+- **The web page has no login**, so it opens only on the machine itself, at `http://localhost:8053`. From another computer, run `ssh -L 8053:localhost:8053 you@192.168.1.50` first.
+- **Do not make port 53 reachable from the internet.**
+- **Ways round it remain:** changing the device's DNS, an IPv6 DNS server from your router, a VPN, or mobile data. Common DNS over HTTPS servers and iCloud Private Relay are blocked.
+
+To remove it, put your devices' DNS back first, then run `docker compose down -v`. That deletes the log too.
+
+## Make it yours
+
+- **Sentences and Shorts hours:** the top of [`shorts.js`](Extension/Resources/shorts.js), used by both browsers.
+- **What counts as a build:** the lists in [`Jobs.swift`](Sources/Jobs.swift).
+- **How it works, and what to check when it breaks:** [NOTES.md](NOTES.md).
+
+## What has been tested
+
+The Shorts pop-up was tested on real YouTube in WebKit and Chromium, breaks with real builds on one Mac, and the DNS server on a Raspberry Pi 5. **Not tested:** the extension inside Safari itself, a real chess.com game (only a simulated clock), builds started from the Xcode window, and Chrome on a Chromebook.
+
+## License
+
+[AGPL-3.0](LICENSE). Airlock is not affiliated with LookAway, YouTube, Chess.com or AdGuard.

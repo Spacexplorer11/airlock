@@ -1,0 +1,61 @@
+# Starting config. entrypoint.sh copies it into the conf volume on the first run only, and
+# AdGuard Home rewrites that copy, so later changes to this file have no effect.
+http:
+  # There is no login. compose.yaml publishes this port to the host itself only.
+  address: 0.0.0.0:8053
+users: []
+dns:
+  bind_hosts:
+    - 0.0.0.0
+  port: 53
+  upstream_dns:
+    - https://cloudflare-dns.com/dns-query
+    - https://dns.quad9.net/dns-query
+  bootstrap_dns:
+    - 1.1.1.1
+    - 9.9.9.9
+  fallback_dns:
+    - 1.1.1.1
+    - 1.0.0.1
+  # The default of 20/s is shared by a whole /24 and would throttle a home network.
+  ratelimit: 0
+  # Devices forget YouTube addresses within a minute, so the block starts promptly.
+  cache_ttl_max: 60
+  hostsfile_enabled: false
+querylog:
+  enabled: true
+  file_enabled: true
+  interval: 90d
+  size_memory: 50
+statistics:
+  enabled: true
+  interval: 90d
+filters:
+  # Stops browsers getting round the block with DNS over HTTPS.
+  - enabled: true
+    id: 1
+    name: HaGeZi encrypted DNS bypass
+    url: https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/doh.txt
+user_rules:
+  # iCloud Private Relay. NXDOMAIN is the answer Apple documents for networks that refuse it.
+  - '||mask.icloud.com^$dnsrewrite=NXDOMAIN;;'
+  - '||mask-h2.icloud.com^$dnsrewrite=NXDOMAIN;;'
+  - '||mask-canary.icloud.com^$dnsrewrite=NXDOMAIN;;'
+filtering:
+  filtering_enabled: true
+  protection_enabled: true
+  blocked_response_ttl: 10
+  blocked_services:
+    ids:
+      - youtube
+    # The hours YouTube is ALLOWED. Change them with `youtube-block hours`.
+    schedule:
+      time_zone: __TZ__
+      mon: { start: 6h, end: 22h }
+      tue: { start: 6h, end: 22h }
+      wed: { start: 6h, end: 22h }
+      thu: { start: 6h, end: 22h }
+      fri: { start: 6h, end: 22h }
+      sat: { start: 6h, end: 22h }
+      sun: { start: 6h, end: 22h }
+schema_version: 35
