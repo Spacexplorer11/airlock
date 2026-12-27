@@ -11,6 +11,7 @@
 - `Extension/Resources/chess.js` watches the clock. It reaches the app through `background.js`, `Extension/Handler.swift` and a distributed notification named `singh.akaalroop.airlock.chess`.
 - `Icon.svg` is the icon source. `Airlock.icns` and `Extension/Resources/icon-*.png` are rendered from it; the extension ones are cropped to the rounded square (`viewBox="100 100 824 824"`). `build.sh` only copies them.
 - `chrome/build.sh` copies `shorts.js` and two icons from `Extension/Resources`, so a change there reaches both browsers.
+- `Formula/airlock.rb` is the Homebrew formula. It only installs the source and `airlock-install`, which builds outside Homebrew's sandbox because the sandbox hides signing certificates. After tagging a release, update its `tag` and `revision`.
 - `dns/entrypoint.sh` writes the starting config on the first run. After that, AdGuard Home owns the copy in the `conf` volume.
 
 ## Change and reinstall

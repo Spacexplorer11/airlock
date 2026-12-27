@@ -23,7 +23,17 @@ It has three parts. Use any of them on their own.
 ## Mac app and Safari extension
 
 1. For a signature Safari accepts permanently, open Xcode > Settings > Accounts, add your Apple ID, then choose Manage Certificates > + > Apple Development.
-2. Open LookAway, then build and install Airlock:
+2. Open LookAway, then install Airlock with Homebrew:
+
+   ```sh
+   brew tap spacexplorer11/airlock https://github.com/Spacexplorer11/airlock
+   brew install spacexplorer11/airlock/airlock
+   airlock-install
+   ```
+
+   `airlock-install` builds the app on your Mac and puts it in Applications. Run it again after each `brew upgrade`.
+
+   Or build it without Homebrew:
 
    ```sh
    git clone https://github.com/Spacexplorer11/airlock.git
@@ -36,11 +46,11 @@ It has three parts. Use any of them on their own.
 3. Allow Airlock to control LookAway when macOS asks. It needs no other permission.
 4. In Safari > Settings > Extensions, turn on Airlock and allow it on youtube.com and chess.com.
 
-Without a certificate, `build.sh` still works, but Safari does not load the extension until you allow it: in Safari > Settings > Advanced, turn on **Show features for web developers**, then tick **Allow unsigned extensions** in the Developer tab. Safari forgets this when it quits.
+Without a certificate, the build still works, but Safari does not load the extension until you allow it: in Safari > Settings > Advanced, turn on **Show features for web developers**, then tick **Allow unsigned extensions** in the Developer tab. Safari forgets this when it quits.
 
 Airlock lives in the menu bar as an hourglass and opens at login. It writes why each break started to `~/Library/Logs/Airlock.log`. Those entries include the commands you ran, so read the file before sharing it.
 
-To remove it, quit it from the menu bar and delete `/Applications/Airlock.app`, `~/Library/Logs/Airlock.log` and `~/Library/Logs/Airlock.old.log`.
+To remove it, quit it from the menu bar and delete `/Applications/Airlock.app`, `~/Library/Logs/Airlock.log` and `~/Library/Logs/Airlock.old.log`. If you used Homebrew, also run `brew uninstall airlock` and `brew untap spacexplorer11/airlock`.
 
 ## Chrome extension
 
