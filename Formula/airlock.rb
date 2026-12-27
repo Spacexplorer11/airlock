@@ -1,7 +1,7 @@
 class Airlock < Formula
   desc "Makes YouTube Shorts harder to watch and starts breaks during builds"
   homepage "https://github.com/Spacexplorer11/airlock"
-  url "https://github.com/Spacexplorer11/airlock.git", tag: "v0.1", revision: "767ddd6b1a2d638ebdf5a4eba6e3f1d222806dd3"
+  url "https://github.com/Spacexplorer11/airlock.git", tag: "v0.1.1", revision: "77e1fef1f3a23490abe07cf8018a40e4fb858fa1"
   license "AGPL-3.0-only"
 
   depends_on arch: :arm64
