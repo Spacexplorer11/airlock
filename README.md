@@ -130,7 +130,7 @@ A job the agent leaves running after its own shell has exited can still start a 
 
 ## What has been tested
 
-The Shorts pop-up was tested on real YouTube in WebKit and Chromium, and it appears in Safari. Breaks were tested with real builds on one Mac, and the DNS server on a Raspberry Pi 5. **Not tested:** a real chess.com game (only a simulated clock), builds started from the Xcode window, and Chrome on a Chromebook.
+The Shorts pop-up and its 22:00 cutoff were tested on real YouTube in Safari and Chromium. Breaks were tested with real builds on one Mac, and the DNS server on a Raspberry Pi 5. **Not tested:** a real chess.com game (only a simulated clock), builds started from the Xcode window, and Chrome on a Chromebook.
 
 ## License
 
