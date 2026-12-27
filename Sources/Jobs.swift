@@ -16,7 +16,7 @@ enum Jobs {
     static let scriptLimit: TimeInterval = 30 * 60
 
     enum Kind: Equatable {
-        /// Counts wherever it runs, including Xcode and coding agents.
+        /// Counts wherever it runs, including Xcode.
         case build(String)
         /// Counts only in the foreground of a terminal, because editors and agents keep many
         /// node and python helpers running in the background.
@@ -29,7 +29,7 @@ enum Jobs {
         var jobs: [Job] = []
         for process in processes {
             let pid = process.kp_proc.p_pid
-            guard let arguments = arguments(of: pid), let kind = classify(arguments), !isUpkeep(pid) else { continue }
+            guard let arguments = arguments(of: pid), let kind = classify(arguments), !isUnattended(pid) else { continue }
             let start = process.kp_proc.p_un.__p_starttime
             let started = Date(timeIntervalSince1970: Double(start.tv_sec) + Double(start.tv_usec) / 1e6)
             let name: String
@@ -116,15 +116,35 @@ enum Jobs {
         return .script("\(tool) \(script)")
     }
 
-    /// Whether a process is, or was launched by, routine updating, which people leave running in the
-    /// background. Launched ones include compilers under "brew upgrade".
-    private static func isUpkeep(_ pid: pid_t) -> Bool {
+    /// Whether a process is, or was launched by, something people leave running in the background: a
+    /// coding agent or routine updating. Launched ones include compilers under "brew upgrade".
+    private static func isUnattended(_ pid: pid_t) -> Bool {
         var pid = pid
         while pid > 1, let process = process(pid) {
-            if let arguments = arguments(of: pid), isUpkeep(arguments) { return true }
+            if let arguments = arguments(of: pid), isAgent(arguments) || isUpkeep(arguments) { return true }
             pid = process.kp_eproc.e_ppid
         }
         return false
+    }
+
+    /// Command names, in the case they are typed. Desktop apps such as Claude and Cursor are left out,
+    /// because you can type commands in their terminals yourself. "agent" is Cursor's.
+    private static let knownAgents: Set<String> = [
+        "agent", "aider", "amp", "claude", "codex", "copilot", "cursor-agent", "gemini", "goose", "opencode",
+    ]
+    /// The known agents and any the user added with the `defaults` command in the README.
+    private static var agents: Set<String> {
+        knownAgents.union(UserDefaults.standard.stringArray(forKey: "agents") ?? [])
+    }
+
+    static func isAgent(_ arguments: [String]) -> Bool {
+        guard let first = arguments.first else { return false }
+        if agents.contains(basename(first)) { return true }
+        // Some are scripts: "node …/bin/codex", "python …/bin/aider".
+        let runtime = basename(first).lowercased()
+        guard runtimes.contains(runtime) || runtime.hasPrefix("python"),
+              let script = arguments.dropFirst().first(where: { !$0.hasPrefix("-") }) else { return false }
+        return agents.contains(basename(script))
     }
 
     static func isUpkeep(_ arguments: [String]) -> Bool {

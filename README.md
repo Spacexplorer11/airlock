@@ -17,7 +17,7 @@ It has three parts. Use any of them on their own.
 ![The pop-up asks you to type a sentence before a Short plays](docs/shorts.png)
 
 - **Shorts:** you type one sentence to enter Shorts and another after every Short. Pasting is blocked. From 22:00 to 06:00 the answer is just "no."
-- **Builds:** switch away from an app that is still compiling, testing or installing, and a LookAway break starts. It ends when the job does, or after 30 minutes. If you skip it, it comes back.
+- **Builds:** switch away from an app that is still compiling, testing or installing, and a LookAway break starts. It ends when the job does, or after 30 minutes. If you skip it, it comes back. Commands run by [coding agents](#add-a-coding-agent), such as Amp, Claude Code and Codex, don't start one.
 - **Chess:** breaks wait until your timed chess.com game is over.
 
 ## Mac app and Safari extension
@@ -110,6 +110,18 @@ After changing `TZ` in `.env`, run `docker compose up -d`, then set the hours ag
 
 To remove it, put your devices' DNS back first, then run `docker compose down -v`. That deletes the log too.
 
+## Add a coding agent
+
+Airlock already ignores Aider, Amp, Claude Code, Codex, Copilot, Cursor, Gemini, Goose and OpenCode. To add another, use the command you type to start it:
+
+```sh
+defaults write singh.akaalroop.airlock agents -array-add my-agent
+```
+
+It works straight away and survives updates. To see what you added, run `defaults read singh.akaalroop.airlock agents`. To clear it, run `defaults delete singh.akaalroop.airlock agents`.
+
+A job the agent leaves running after its own shell has exited can still start a break.
+
 ## Make it yours
 
 - **Sentences and Shorts hours:** the top of [`shorts.js`](Extension/Resources/shorts.js), used by both browsers.
@@ -118,7 +130,7 @@ To remove it, put your devices' DNS back first, then run `docker compose down -v
 
 ## What has been tested
 
-The Shorts pop-up was tested on real YouTube in WebKit and Chromium, breaks with real builds on one Mac, and the DNS server on a Raspberry Pi 5. **Not tested:** the extension inside Safari itself, a real chess.com game (only a simulated clock), builds started from the Xcode window, and Chrome on a Chromebook.
+The Shorts pop-up was tested on real YouTube in WebKit and Chromium, and it appears in Safari. Breaks were tested with real builds on one Mac, and the DNS server on a Raspberry Pi 5. **Not tested:** a real chess.com game (only a simulated clock), builds started from the Xcode window, and Chrome on a Chromebook.
 
 ## License
 

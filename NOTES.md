@@ -29,6 +29,7 @@ With an Apple Development certificate, macOS keeps the app's permission between 
 - node, bun and python scripts count only in the foreground of a terminal, and only for 30 minutes. Editors and agents keep many of them running in the background.
 - `xcodebuild -find`, `-version` and other lookups are not builds. Apple's `git` runs `xcodebuild -find git` after every restart, which once started a break at login.
 - LookAway can leave an invisible full-screen window up with no break showing. Airlock ignores windows that were there before its break started, and uses focus to spot LookAway's own breaks.
+- A job with a coding agent among its parents never starts a break. `knownAgents` in `Jobs.swift` lists the built-in ones, and the user's own come from the `agents` default (see the README). A job that outlives its agent, such as one started with `nohup`, has lost that link and still counts.
 - Routine updating never starts a break, and neither does anything it launches: `brew update`, `brew upgrade`, `brew cleanup`, `cargo install-update` and `npm install -g npm@latest`. `isUpkeep` in `Jobs.swift` lists them. Other installs, such as `brew install`, still start breaks.
 - Programs that read single keys, such as amp or vim, are recognised by their terminal mode and ignored.
 - LookAway has no command to end a break, so Airlock sends `stop lookaway` then `start lookaway`. This may reset LookAway's normal countdown.
