@@ -1,3 +1,5 @@
+importScripts("caught.js");
+
 // Puts lock.html in front of Chrome's extensions page, where Airlock can be switched off.
 const OPEN_FOR = 5 * 60 * 1000;
 

@@ -1,9 +1,14 @@
 // Asks for typed consent before each YouTube Short, and refuses at night.
 (() => {
-  const FIRST =
-    "Yes I explicitly consent to the algorithm taking control over what I wish to watch and I wish for the content to be served in a short, dopamine-inducing format";
-  const NEXT =
-    "I wish to consume information provided by strangers living anywhere on the planet served by an algorithm over which I have no control";
+  // The Chrome downloads bring their own lists, in chrome/phrases-*.js.
+  const PHRASES = globalThis.airlockPhrases ?? {
+    first: [
+      "Yes I explicitly consent to the algorithm taking control over what I wish to watch and I wish for the content to be served in a short, dopamine-inducing format",
+    ],
+    next: [
+      "I wish to consume information provided by strangers living anywhere on the planet served by an algorithm over which I have no control",
+    ],
+  };
   const NIGHT_STARTS = 22;
   const NIGHT_ENDS = 6;
 
@@ -11,6 +16,9 @@
   let hasWatched = false; // a Short was allowed since entering Shorts
   let hasCredit = false; // consent given after a Short ended, for the one that follows
   let lastTime = 0;
+  let lastPhrase = null;
+  let attempts = 0; // times the cursor went for the extension buttons
+  let lastAttempt = 0;
   let gate = null; // { kind, host, dialog, focus }
 
   const currentShort = () => location.pathname.match(/^\/shorts\/([^/]+)/)?.[1] ?? null;
@@ -84,7 +92,7 @@
     closeGate();
     const host = document.createElement("airlock-gate");
     const root = host.attachShadow({ mode: "closed" });
-    root.append(style(), kind === "night" ? nightDialog() : consentDialog(kind === "first" ? FIRST : NEXT));
+    root.append(style(), kind === "night" ? nightDialog() : consentDialog(pickPhrase(PHRASES[kind])));
     document.documentElement.append(host);
     const dialog = root.querySelector("dialog");
     dialog.addEventListener("cancel", (event) => event.preventDefault());
@@ -102,6 +110,13 @@
     gate = null;
   }
 
+  function pickPhrase(phrases) {
+    const fresh = phrases.filter((phrase) => phrase !== lastPhrase);
+    const choices = fresh.length ? fresh : phrases;
+    lastPhrase = choices[Math.floor(Math.random() * choices.length)];
+    return lastPhrase;
+  }
+
   function consentDialog(phrase) {
     const dialog = document.createElement("dialog");
     const title = element("h1", "Are you sure you wish to watch short form content?");
@@ -109,7 +124,7 @@
     const quote = element("p", phrase);
     const input = document.createElement("textarea");
     input.id = "phrase";
-    input.rows = 4;
+    input.rows = Math.max(4, Math.ceil(phrase.length / 50));
     input.autofocus = true;
     input.spellcheck = false;
     input.setAttribute("autocorrect", "off");
@@ -218,6 +233,23 @@
     },
     true,
   );
+
+  // Leaving through the top of the page, near the extension buttons, while the pop-up is up. Chrome
+  // keeps them on the right, Safari to the left of the address bar.
+  const isSafari = !navigator.userAgent.includes("Chrome");
+  const onMouseOut = ({ clientX, clientY, relatedTarget }) => {
+    if (relatedTarget) return; // still on the page
+    const across = clientX / innerWidth;
+    const nearButtons = isSafari ? across > 0.1 && across < 0.5 : across > 0.6;
+    if (!gate || clientY > 10 || !nearButtons || Date.now() - lastAttempt < 1000) return;
+    lastAttempt = Date.now();
+    attempts += 1;
+    const { availLeft: left = 0, availTop: top = 0, availWidth: width, availHeight: height } = window.screen;
+    // side is how far across the screen the front window goes, from 0 to 1.
+    const caught = { attempt: attempts, screen: { left, top, width, height, side: isSafari ? 0.2 : 1 } };
+    chrome.runtime.sendMessage({ caught }).catch(() => {});
+  };
+  document.addEventListener("mouseout", onMouseOut, true);
 
   for (const type of ["yt-navigate-start", "yt-navigate-finish", "popstate", "DOMContentLoaded"]) {
     window.addEventListener(type, update, true);

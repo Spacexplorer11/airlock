@@ -16,7 +16,7 @@ It has three parts. Use any of them on their own.
 
 ![The pop-up asks you to type a sentence before a Short plays](docs/shorts.png)
 
-- **Shorts:** you type one sentence to enter Shorts and another after every Short. Pasting is blocked. From 22:00 to 06:00 the answer is just "no."
+- **Shorts:** you type one sentence to enter Shorts and another after every Short. Pasting is blocked. From 22:00 to 06:00 the answer is just "no." Move the cursor towards the extension buttons while the pop-up is up, and "What you doin?" windows open, one more each time, up to five.
 - **Builds:** switch away from an app that is still compiling, testing or installing, and a LookAway break starts. It ends when the job does, or after 30 minutes. If you skip it, it comes back. Commands run by [coding agents](#add-a-coding-agent), such as Amp, Claude Code and Codex, don't start one.
 - **Chess:** breaks wait until your timed chess.com game is over.
 
@@ -54,14 +54,18 @@ To remove it, quit it from the menu bar and delete `/Applications/Airlock.app`, 
 
 ## Chrome extension
 
-1. Download [airlock-chrome.zip](https://github.com/Spacexplorer11/airlock/releases/latest/download/airlock-chrome.zip) and unzip it somewhere you will keep it. You can also build it with `./chrome/build.sh`.
+1. Choose a download and unzip it somewhere you will keep it. Both pick a different message each time.
+   - [airlock-chrome.zip](https://github.com/Spacexplorer11/airlock/releases/latest/download/airlock-chrome.zip): one sentence before each Short.
+   - [airlock-chrome-long.zip](https://github.com/Spacexplorer11/airlock/releases/latest/download/airlock-chrome-long.zip): a whole paragraph before each Short.
+
+   You can also build both with `./chrome/build.sh`.
 2. Open `chrome://extensions` and turn on Developer mode.
-3. Click **Load unpacked** and choose the `airlock-chrome` folder.
+3. Click **Load unpacked** and choose the unzipped folder.
 4. Within 5 minutes, open Airlock's Details and turn on **Allow in Incognito**. After that the page locks.
 
 ![Opening the extensions page asks for a sentence and a 10 minute wait](docs/chrome-lock.png)
 
-To open `chrome://extensions` again, you type a sentence and wait 10 minutes. This slows you down but cannot stop you: Chrome's puzzle-piece menu can still remove the extension, and guest mode does not have it.
+To open `chrome://extensions` again, you type a sentence and wait 10 minutes. This slows you down but cannot stop you: right-clicking Airlock in the toolbar or the puzzle-piece menu can still remove it, and guest mode does not have it.
 
 Chrome warns that Airlock can read your browsing history. It uses that only to notice the extensions page, and sends nothing anywhere.
 
@@ -124,13 +128,14 @@ A job the agent leaves running after its own shell has exited can still start a 
 
 ## Make it yours
 
-- **Sentences and Shorts hours:** the top of [`shorts.js`](Extension/Resources/shorts.js), used by both browsers.
+- **Shorts hours and Safari messages:** the top of [`shorts.js`](Extension/Resources/shorts.js).
+- **Chrome messages:** [`phrases-normal.js`](chrome/phrases-normal.js) and [`phrases-long.js`](chrome/phrases-long.js).
 - **What counts as a build:** the lists in [`Jobs.swift`](Sources/Jobs.swift).
 - **How it works, and what to check when it breaks:** [NOTES.md](NOTES.md).
 
 ## What has been tested
 
-The Shorts pop-up and its 22:00 cutoff were tested on real YouTube in Safari and Chromium. Breaks were tested with real builds on one Mac, and the DNS server on a Raspberry Pi 5. **Not tested:** a real chess.com game (only a simulated clock), builds started from the Xcode window, and Chrome on a Chromebook.
+The Shorts pop-up and its 22:00 cutoff were tested on real YouTube in Safari and Chromium. Breaks were tested with real builds on one Mac, and the DNS server on a Raspberry Pi 5. **Not tested:** the "What you doin?" windows in Safari itself or against a real right-click menu, the Chrome messages on real YouTube, a real chess.com game (only a simulated clock), builds started from the Xcode window, and Chrome on a Chromebook.
 
 ## License
 

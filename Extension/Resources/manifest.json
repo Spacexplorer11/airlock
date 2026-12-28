@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Airlock",
   "description": "Asks for your explicit consent before every YouTube Short, and holds breaks during timed chess.com games.",
-  "version": "0.1.1",
+  "version": "0.2",
   "icons": {
     "48": "icon-48.png",
     "96": "icon-96.png",
@@ -11,7 +11,7 @@
     "512": "icon-512.png"
   },
   "permissions": ["nativeMessaging"],
-  "background": { "scripts": ["background.js"], "persistent": false },
+  "background": { "scripts": ["background.js", "caught.js"], "persistent": false },
   "content_scripts": [
     {
       "matches": ["*://*.youtube.com/*"],

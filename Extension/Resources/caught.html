@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>What you doin?</title>
+    <style>
+      body {
+        display: flex; flex-direction: column; justify-content: center; gap: 14px; box-sizing: border-box;
+        min-height: 100vh; margin: 0; padding: 20px; background: #ffd60a; color: #111; text-align: center;
+        font: 17px/1.4 system-ui, sans-serif;
+      }
+      h1 { margin: 0; font-size: 38px; line-height: 1.1; }
+      p { margin: 0; }
+      div { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+      button {
+        padding: 10px 16px; border: 0; border-radius: 10px; background: #fff; color: #111;
+        font: inherit; font-weight: 600; cursor: pointer;
+      }
+      button:focus-visible { outline: 3px solid #0a66d8; outline-offset: 2px; }
+      #leave { background: #111; color: #fff; }
+      .berserk { background: #c4120a; color: #fff; }
+      @media (prefers-reduced-motion: no-preference) {
+        .berserk h1 { animation: shake 0.3s infinite; }
+      }
+      @keyframes shake { 25% { transform: translateX(-5px) rotate(-1deg); } 75% { transform: translateX(5px) rotate(1deg); } }
+    </style>
+  </head>
+  <body>
+    <h1></h1>
+    <p></p>
+    <div>
+      <button id="leave">Ok fine, I'll leave Shorts</button>
+      <button id="stay">I was just passing</button>
+    </div>
+    <script src="caught-page.js"></script>
+  </body>
+</html>

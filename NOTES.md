@@ -7,10 +7,11 @@
 - `Sources/Log.swift` writes `~/Library/Logs/Airlock.log`.
 - `Sources/LookAway.swift` holds every AppleScript command sent to LookAway.
 - `Sources/ChessPause.swift` pauses and resumes LookAway around a game.
-- `Extension/Resources/shorts.js` has the phrases, the night hours and the pop-up.
+- `Extension/Resources/shorts.js` has the Safari phrases, the night hours and the pop-up.
+- `Extension/Resources/caught.js` opens the "What you doin?" windows when `shorts.js` sees the cursor leave through the top of the page near the extension buttons. `caught-page.js` has their messages. Pages cannot see the cursor on the toolbar itself, so this is a guess from where it left.
 - `Extension/Resources/chess.js` watches the clock. It reaches the app through `background.js`, `Extension/Handler.swift` and a distributed notification named `singh.akaalroop.airlock.chess`.
 - `Icon.svg` is the icon source. `Airlock.icns` and `Extension/Resources/icon-*.png` are rendered from it; the extension ones are cropped to the rounded square (`viewBox="100 100 824 824"`). `build.sh` only copies them.
-- `chrome/build.sh` copies `shorts.js` and two icons from `Extension/Resources`, so a change there reaches both browsers.
+- `chrome/build.sh` copies `shorts.js`, the `caught` files and two icons from `Extension/Resources`, so a change there reaches both browsers. It makes two downloads that differ only in their messages, `phrases-normal.js` and `phrases-long.js`.
 - `Formula/airlock.rb` is the Homebrew formula. It only installs the source and `airlock-install`, which builds outside Homebrew's sandbox because the sandbox hides signing certificates. After tagging a release, update its `tag` and `revision`.
 - `dns/entrypoint.sh` writes the starting config on the first run. After that, AdGuard Home owns the copy in the `conf` volume.
 
