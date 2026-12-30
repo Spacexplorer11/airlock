@@ -1,10 +1,11 @@
-import Foundation
+import SafariServices
 
-/// Passes messages from the extension's background script to the Airlock app.
+/// Passes messages from the extension's background script to the Airlock app. SafariServices also
+/// loads AppKit, and without that macOS never delivers the messages.
 final class Handler: NSObject, NSExtensionRequestHandling {
     func beginRequest(with context: NSExtensionContext) {
         let item = context.inputItems.first as? NSExtensionItem
-        let message = item?.userInfo?["message"] as? [String: Any]
+        let message = item?.userInfo?[SFExtensionMessageKey] as? [String: Any]
         if let state = message?["chess"] as? String {
             DistributedNotificationCenter.default().postNotificationName(
                 Notification.Name("singh.akaalroop.airlock.chess"), object: state, userInfo: nil, deliverImmediately: true

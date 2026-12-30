@@ -58,5 +58,5 @@ To make the extension impossible to remove, sign in to Chrome with a managed Goo
 - **A tool starts breaks when it should not, or never does:** change the lists in `Jobs.swift`.
 - **LookAway stays paused:** run `osascript -e 'tell application "LookAway" to resume'`.
 - **No pop-up on Shorts:** check Safari > Settings > Extensions > Airlock, and that it may run on youtube.com.
-- **Breaks still land during chess:** check that Airlock may run on chess.com in the same place. Then check that the clocks still have the class `clock-component`.
+- **Breaks still land during chess:** check that Airlock may run on chess.com in the same place. Then check that the clocks still have the class `clock-component`. If `log show` has "misconfigured plugin" from the process `AirlockShorts`, macOS is not delivering messages to `Handler.swift`, which needs to link SafariServices. The menu bar icon turns into a pawn once the app has heard about a game.
 - **YouTube changed its page:** `shorts.js` relies on `/shorts/ID` addresses and the video selectors in `allow()`.

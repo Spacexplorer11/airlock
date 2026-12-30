@@ -6,10 +6,38 @@ struct AirlockApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {
-        MenuBarExtra("Airlock", systemImage: "hourglass") {
+        MenuBarExtra {
             MenuView(watcher: delegate.watcher, chess: delegate.chess)
+        } label: {
+            MenuIcon(chess: delegate.chess)
         }
     }
+}
+
+/// An hourglass, or a pawn while breaks wait for a chess game.
+private struct MenuIcon: View {
+    @ObservedObject var chess: ChessPause
+
+    var body: some View {
+        if chess.isPlaying {
+            Image(nsImage: Self.pawn).accessibilityLabel("Airlock, chess game")
+        } else {
+            Image(systemName: "hourglass").accessibilityLabel("Airlock")
+        }
+    }
+
+    /// SF Symbols has no pawn, so this draws the text character, which macOS colours to suit the menu bar.
+    private static let pawn: NSImage = {
+        let text = NSAttributedString(string: "\u{265F}\u{FE0E}", attributes: [.font: NSFont(name: "Apple Symbols", size: 17) ?? .systemFont(ofSize: 15)])
+        let size = NSSize(width: 18, height: 18)
+        let image = NSImage(size: size, flipped: false) { _ in
+            let ink = text.boundingRect(with: size, options: .usesDeviceMetrics)
+            text.draw(with: NSRect(x: (size.width - ink.width) / 2 - ink.minX, y: (size.height - ink.height) / 2 - ink.minY, width: 0, height: 0), options: [])
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }()
 }
 
 private struct MenuView: View {

@@ -48,7 +48,7 @@ It has three parts. Use any of them on their own.
 
 Without a certificate, the build still works, but Safari does not load the extension until you allow it: in Safari > Settings > Advanced, turn on **Show features for web developers**, then tick **Allow unsigned extensions** in the Developer tab. Safari forgets this when it quits.
 
-Airlock lives in the menu bar as an hourglass and opens at login. It writes why each break started to `~/Library/Logs/Airlock.log`. Those entries include the commands you ran, so read the file before sharing it.
+Airlock lives in the menu bar as an hourglass, or a pawn during a chess game, and opens at login. It writes why each break started to `~/Library/Logs/Airlock.log`. Those entries include the commands you ran, so read the file before sharing it.
 
 To remove it, quit it from the menu bar and delete `/Applications/Airlock.app`, `~/Library/Logs/Airlock.log` and `~/Library/Logs/Airlock.old.log`. If you used Homebrew, also run `brew uninstall airlock` and `brew untap spacexplorer11/airlock`.
 
@@ -133,7 +133,7 @@ A job the agent leaves running after its own shell has exited can still start a 
 
 ## What has been tested
 
-The Shorts pop-up and its 22:00 cutoff were tested on real YouTube in Safari and Chromium. Rounds of 5 were tested on real YouTube in Safari, and on a stand-in page in Chromium. Breaks were tested with real builds on one Mac, and the DNS server on a Raspberry Pi 5. **Not tested:** rounds of 5 on real YouTube in Chrome, the "What you doin?" windows against a real right-click menu, how the suggestions look in Chrome's right-click menu, a real chess.com game (only a simulated clock), builds started from the Xcode window, and Chrome on a Chromebook.
+The Shorts pop-up and its 22:00 cutoff were tested on real YouTube in Safari and Chromium. Rounds of 5 were tested on real YouTube in Safari, and on a stand-in page in Chromium. Breaks were tested with real builds and a real chess.com game on one Mac, and the DNS server on a Raspberry Pi 5. **Not tested:** rounds of 5 on real YouTube in Chrome, the "What you doin?" windows against a real right-click menu, how the suggestions look in Chrome's right-click menu, builds started from the Xcode window, and Chrome on a Chromebook.
 
 ## License
 
