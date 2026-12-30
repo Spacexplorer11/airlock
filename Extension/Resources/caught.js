@@ -1,8 +1,12 @@
 // Opens "What you doin?" windows when shorts.js sees the cursor heading for the extension buttons.
 const CAUGHT_LIMIT = 5;
 const CAUGHT_SIZE = { width: 460, height: 340 };
+// Safari's extension buttons can be anywhere in its toolbar, so the front window covers all of it.
+const COVERS_TOOLBAR = !navigator.userAgent.includes("Chrome");
 
 async function openCaught({ attempt, screen }, tabId) {
+  // Fails if the Shorts tab has gone, and then there is nothing left to guard.
+  const browser = await chrome.windows.get((await chrome.tabs.get(tabId)).windowId);
   // Replace the last batch, so there are never more than CAUGHT_LIMIT windows.
   const channel = new BroadcastChannel("airlock-caught");
   channel.postMessage("close");
@@ -12,21 +16,27 @@ async function openCaught({ attempt, screen }, tabId) {
   for (let i = 0; i < count; i++) {
     // The last window opens in front, over the buttons. The others are scattered behind it.
     const isLast = i === count - 1;
+    const width = isLast && COVERS_TOOLBAR ? browser.width : CAUGHT_SIZE.width;
+    const overButtons = browser.left + browser.width - width;
     const place = {
-      left: Math.round(screen.left + (isLast ? room.x * screen.side : room.x * Math.random())),
-      top: Math.round(screen.top + (isLast ? 0 : room.y * Math.random())),
+      left: Math.round(isLast ? Math.max(screen.left, overButtons) : screen.left + room.x * Math.random()),
+      top: Math.round(isLast ? browser.top : screen.top + room.y * Math.random()),
     };
     const window = {
-      url: chrome.runtime.getURL(`caught.html?level=${attempt - count + i + 1}&tab=${tabId}`),
+      url: chrome.runtime.getURL(`caught.html?level=${attempt - count + i + 1}&attempt=${attempt}&tab=${tabId}`),
       type: "popup",
       focused: true,
-      ...CAUGHT_SIZE,
+      width,
+      height: CAUGHT_SIZE.height,
     };
     // Browsers refuse a place they consider off the screen, so let them choose one instead.
-    await chrome.windows.create({ ...window, ...place }).catch(() => chrome.windows.create(window));
+    const opened = await chrome.windows.create({ ...window, ...place }).catch(() => chrome.windows.create(window));
+    // Asks again in case the browser opened the front window somewhere else.
+    if (isLast && opened) await chrome.windows.update(opened.id, { ...place, width, height: CAUGHT_SIZE.height }).catch(() => {});
   }
 }
 
 chrome.runtime.onMessage.addListener((message, sender) => {
-  if (message.caught) openCaught(message.caught, sender.tab.id);
+  // A "What you doin?" window that was closed without an answer names the Shorts tab itself.
+  if (message.caught) openCaught(message.caught, message.caught.tab ?? sender.tab.id).catch(() => {});
 });

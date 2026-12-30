@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Case file: You</title>
+    <!-- Chrome opens this page when Airlock is removed. chrome/background.js adds #name=, and #back when it returns. -->
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        display: flex; align-items: center; justify-content: center; gap: 48px; min-height: 100vh; margin: 0;
+        padding: 24px; background: #16181d; color: #f2f2f2; font: 17px/1.45 system-ui, sans-serif;
+      }
+      #photo {
+        position: relative; flex: 0 0 auto; width: min(380px, 100%); border: 10px solid #fff; border-bottom-width: 40px;
+        background: #c9ccd1; transform: rotate(-2deg);
+      }
+      svg { display: block; width: 100%; }
+      #photo::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; }
+      #photo.flash::after { animation: flash 0.6s ease-out; }
+      @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+      #side, .turned #front, #smile, .free #frown, .free #placard { display: none; }
+      .turned #side, .free #smile { display: inline; }
+      #stamp {
+        position: absolute; right: -14px; top: 26px; padding: 4px 14px; border: 5px solid; border-radius: 8px;
+        background: #ffffffd9; color: #c4120a; font-size: 27px; font-weight: 800; transform: rotate(12deg); opacity: 0;
+      }
+      .done #stamp { opacity: 1; animation: stamp 0.25s ease-in; }
+      @keyframes stamp { from { opacity: 0; transform: rotate(12deg) scale(2.5); } }
+      main { max-width: 600px; }
+      h1 { overflow-wrap: anywhere; margin: 0 0 14px; font-size: 31px; line-height: 1.22; }
+      h1 b { color: #ffd60a; }
+      h2 { margin: 18px 0 4px; font-size: 20px; }
+      p { margin: 0 0 8px; }
+      dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 0; }
+      dt { color: #a9afba; }
+      dd { margin: 0; }
+      ol { margin: 0 0 14px; padding-left: 22px; }
+      code { padding: 1px 6px; border-radius: 5px; background: #2b2f38; font-size: 15px; }
+      a.button {
+        display: inline-block; padding: 11px 20px; border-radius: 10px; background: #ffd60a; color: #111;
+        font-weight: 700; text-decoration: none;
+      }
+      a.button:focus-visible { outline: 3px solid #7ab4ff; outline-offset: 2px; }
+      small { display: block; margin-top: 14px; color: #a9afba; }
+      .free { background: #d9f2df; color: #12351d; }
+      .free #photo { background: #aee0ff; transform: rotate(1deg); }
+      .free #stamp { color: #14803a; }
+      #innocent, .free #guilty { display: none; }
+      .free #innocent { display: block; }
+      @media (max-width: 860px) { body { flex-direction: column; gap: 28px; } #photo { width: min(300px, 90%); } }
+      @media (prefers-reduced-motion: reduce) { #photo.flash::after, .done #stamp { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="photo">
+      <svg viewBox="0 0 360 380" role="img" aria-label="A cartoon mugshot of you">
+        <g stroke="#8d939c" stroke-width="2" font-family="system-ui, sans-serif" font-size="14">
+          <path d="M0 50H360M0 110H360M0 170H360M0 230H360M0 290H360" />
+          <g fill="#5d636c" stroke="none">
+            <text x="8" y="45">6'6"</text><text x="8" y="105">6'0"</text><text x="8" y="165">5'6"</text>
+            <text x="8" y="225">5'0"</text><text x="8" y="285">4'6"</text>
+          </g>
+        </g>
+        <g id="front">
+          <path d="M70 380c0-85 45-118 110-118s110 33 110 118z" fill="#e8772e" />
+          <path d="M155 225h50v45q-25 24-50 0z" fill="#d99f73" />
+          <circle cx="112" cy="165" r="15" fill="#e9b185" /><circle cx="248" cy="165" r="15" fill="#e9b185" />
+          <rect x="115" y="82" width="130" height="162" rx="62" fill="#e9b185" />
+          <path d="M111 145c-8-60 28-88 72-86 46 2 74 32 66 86-12-28-30-38-52-38-34 6-66 4-86 38z" fill="#3a2a20" />
+          <g fill="#fff"><ellipse cx="153" cy="160" rx="15" ry="12" /><ellipse cx="207" cy="160" rx="15" ry="12" /></g>
+          <circle cx="153" cy="162" r="6" fill="#222" /><circle cx="207" cy="162" r="6" fill="#222" />
+          <g fill="none" stroke="#3a2a20" stroke-width="5" stroke-linecap="round">
+            <path d="M180 170v18" stroke="#c98d62" />
+            <g id="frown">
+              <path d="M136 142l28-7M224 142l-28-7M160 217q20-16 40 0" />
+              <path d="M141 179q12 7 24 0M195 179q12 7 24 0" stroke="#a9779a" stroke-width="4" />
+            </g>
+            <path id="smile" d="M138 140q14-9 28 0M194 140q14-9 28 0M152 205q28 28 56 0" />
+          </g>
+        </g>
+        <g id="side">
+          <path d="M80 380c0-85 40-118 95-118s95 33 95 118z" fill="#e8772e" />
+          <path d="M150 220h52v45q-26 22-52 0z" fill="#d99f73" />
+          <path d="M128 150c0-50 30-72 62-72 36 0 52 26 52 58l3 18 18 24-17 7 1 20-7 8 1 10c-2 16-18 22-38 22-46 0-75-40-75-95z" fill="#e9b185" />
+          <path d="M122 190c-24-78 14-132 70-131 34 1 54 20 54 47-26-6-42 2-52 16l-6 34-18 2-8 34z" fill="#3a2a20" />
+          <ellipse cx="177" cy="170" rx="11" ry="16" fill="#d99f73" />
+          <ellipse cx="226" cy="157" rx="8" ry="10" fill="#fff" /><circle cx="229" cy="159" r="5" fill="#222" />
+          <path d="M214 141l24-3M222 214q9-8 19-5" fill="none" stroke="#3a2a20" stroke-width="5" stroke-linecap="round" />
+        </g>
+        <g id="placard" font-family="ui-monospace, monospace" text-anchor="middle" fill="#fff">
+          <rect x="85" y="292" width="190" height="78" rx="5" fill="#1b1b1b" stroke="#fff" stroke-width="3" />
+          <text id="sign" x="180" y="324" font-size="25" font-weight="700">YOU</text>
+          <text id="case" x="180" y="350" font-size="13"></text>
+          <g fill="#e9b185"><rect x="76" y="318" width="22" height="34" rx="10" /><rect x="262" y="318" width="22" height="34" rx="10" /></g>
+        </g>
+      </svg>
+      <div id="stamp"></div>
+    </div>
+
+    <main>
+      <div id="guilty">
+        <h1><span id="name">You</span> succumbed to Shorts at <b id="time"></b>, using <b id="device"></b>, living in <b id="place"></b>.</h1>
+        <dl>
+          <dt>Crime</dt><dd>Removing Airlock, the one thing you asked to stop you</dd>
+          <dt>Made worse by</dt><dd id="worse"></dd>
+          <dt>Last words</dt><dd>"Just one more"</dd>
+        </dl>
+        <h2>It can all go back to normal</h2>
+        <p>Put Airlock back and the charges are dropped. Everything can be fine.</p>
+        <ol>
+          <li>Type <code>chrome://extensions</code> in the address bar.</li>
+          <li>Click <strong>Load unpacked</strong> and choose your Airlock folder.</li>
+          <li>Come back to this page.</li>
+        </ol>
+        <a class="button" href="https://github.com/Spacexplorer11/airlock/releases/latest/download/airlock-chrome.zip">I deleted the folder too, download it again</a>
+        <small>This came from your browser's clock and settings, plus your YouTube name if Airlock had it. This page doesn't send it anywhere.</small>
+      </div>
+      <div id="innocent">
+        <h1>Charges dropped. Everything is fine.</h1>
+        <p>Airlock is back, and nobody has to know about this.</p>
+        <p>You are free to go. Call your best friend, they'd love to hear from you.</p>
+      </div>
+    </main>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      const name = new URLSearchParams(location.hash.slice(1)).get("name")?.trim().slice(0, 80) || "You";
+      $("name").textContent = name;
+      const letters = [...name.toUpperCase()];
+      const sign = letters.length > 20 ? `${letters.slice(0, 19).join("")}…` : letters.join("");
+      $("sign").textContent = sign;
+      $("sign").setAttribute("font-size", Math.min(25, 250 / [...sign].length));
+
+      // Kept for this tab, so reloading does not change the time of the crime.
+      const when = new Date(Number((sessionStorage.when ??= Date.now())));
+      const two = (number) => String(number).padStart(2, "0");
+      const hour = when.getHours();
+      $("time").textContent = [hour, when.getMinutes(), when.getSeconds()].map(two).join(":");
+      $("case").textContent = `CASE ${when.getFullYear()}${two(when.getMonth() + 1)}${two(when.getDate())}-${two(hour)}${two(when.getMinutes())}`;
+
+      const devices = [
+        [/CrOS/, "a Chromebook"], [/Android/, "an Android phone"], [/iPhone/, "an iPhone"], [/iPad/, "an iPad"],
+        [/Macintosh/, "a Mac"], [/Windows/, "a Windows PC"], [/Linux/, "a Linux computer"],
+      ];
+      $("device").textContent = devices.find(([pattern]) => pattern.test(navigator.userAgent))?.[1] ?? "a mystery device";
+
+      // The city that names the time zone, such as Europe/London.
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+      const city = zone.includes("/") && !zone.startsWith("Etc/") ? zone.split("/").pop().replaceAll("_", " ") : "";
+      $("place").textContent = city ? `the ${city} time zone` : "an unknown location";
+
+      const day = when.toLocaleDateString("en", { weekday: "long" });
+      $("worse").textContent =
+        hour >= 22 || hour < 6 ? "It being the middle of the night. You should be asleep"
+        : hour < 12 ? `It being ${day} morning. The day had barely started`
+        : hour < 18 ? `Throwing away a perfectly good ${day} afternoon`
+        : `Having a whole ${day} evening free for anything else`;
+
+      const isFree = () => location.hash === "#back";
+      function flash() {
+        $("photo").classList.remove("flash");
+        void $("photo").offsetWidth; // restarts the animation
+        $("photo").classList.add("flash");
+      }
+      function show() {
+        document.body.classList.toggle("free", isFree());
+        document.body.classList.remove("turned");
+        document.body.classList.add("done");
+        $("stamp").textContent = isFree() ? "RELEASED" : "GUILTY";
+        document.title = isFree() ? "Case closed" : `Case file: ${name}`;
+      }
+      async function takeMugshot() {
+        for (const turned of [false, true, false]) {
+          await wait(turned ? 1500 : 900);
+          if (isFree()) return;
+          document.body.classList.toggle("turned", turned);
+          flash();
+        }
+        await wait(900);
+        show();
+      }
+      addEventListener("hashchange", () => {
+        show();
+        flash();
+      });
+      if (isFree() || matchMedia("(prefers-reduced-motion: reduce)").matches) show();
+      else takeMugshot();
+    </script>
+  </body>
+</html>

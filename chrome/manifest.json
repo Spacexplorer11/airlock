@@ -1,19 +1,24 @@
 {
   "manifest_version": 3,
   "name": "Airlock for Shorts",
-  "description": "Asks for your explicit consent before every YouTube Short, and before you switch it off.",
-  "version": "0.2",
+  "description": "Asks for your explicit consent before every 5 YouTube Shorts, and before you switch it off.",
+  "version": "0.3",
   "icons": {
     "48": "icon-48.png",
     "128": "icon-128.png"
   },
-  "permissions": ["tabs", "storage", "alarms"],
+  "permissions": ["tabs", "storage", "alarms", "contextMenus"],
+  "action": {},
   "background": { "service_worker": "background.js" },
   "content_scripts": [
     {
       "matches": ["*://*.youtube.com/*"],
-      "js": ["phrases.js", "shorts.js"],
+      "js": ["messages.js", "shorts.js"],
       "run_at": "document_start"
+    },
+    {
+      "matches": ["*://www.youtube.com/*", "*://m.youtube.com/*"],
+      "js": ["name.js"]
     }
   ]
 }

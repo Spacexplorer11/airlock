@@ -16,8 +16,20 @@ document.body.classList.toggle("berserk", level >= 3);
 
 // Every open window listens, so one click closes them all.
 const channel = new BroadcastChannel("airlock-caught");
-const close = async () => chrome.tabs.remove((await chrome.tabs.getCurrent()).id);
+let answered = false;
+async function close() {
+  answered = true;
+  await chrome.tabs.remove((await chrome.tabs.getCurrent()).id);
+}
 channel.addEventListener("message", close);
+
+// Closing a window without choosing a button opens the windows again.
+window.addEventListener("pagehide", () => {
+  if (answered) return;
+  const { availLeft: left = 0, availTop: top = 0, availWidth: width, availHeight: height } = window.screen;
+  const [attempt, tab] = ["attempt", "tab"].map((name) => Number(params.get(name)));
+  chrome.runtime.sendMessage({ caught: { attempt, tab, screen: { left, top, width, height } } }).catch(() => {});
+});
 
 async function finish() {
   channel.postMessage("close");
