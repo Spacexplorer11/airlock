@@ -18,7 +18,7 @@ It has three parts. Use any of them on their own.
 
 - **Shorts:** you type a sentence to watch 5 Shorts. The next 5 that day cost a whole paragraph, and every 5 after that a paragraph and a 60 second wait. The pop-up also suggests three other things to do. Pasting is blocked. From 22:00 to 06:00 the answer is just "no." Move the cursor towards the extension buttons while the pop-up is up, and "What you doin?" windows open, one more each time, up to five. The front one covers the buttons, and closing a window without answering it opens them again.
 - **Builds:** switch away from an app that is still compiling, testing or installing, and a LookAway break starts. It ends when the job does, or after 30 minutes. If you skip it, it comes back. Commands run by [coding agents](#add-a-coding-agent), such as Amp, Claude Code and Codex, don't start one.
-- **Chess:** breaks wait until your timed chess.com game is over.
+- **Chess:** breaks wait until your timed chess.com game is over. LookAway then resumes, even if you had paused it yourself.
 
 ## Mac app and Safari extension
 

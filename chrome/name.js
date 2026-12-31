@@ -1,6 +1,7 @@
 // Reads the signed-in name from YouTube, for the mugshot page that opens when Airlock is removed.
 // YouTube does not document this address, so any surprise just leaves the page saying "You".
 (async () => {
+  if (chrome.extension.inIncognitoContext) return; // it shares storage with normal windows
   const response = await fetch("/getAccountSwitcherEndpoint");
   if (!response.ok) return;
   const accounts = [];

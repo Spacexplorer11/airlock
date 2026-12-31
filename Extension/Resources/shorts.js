@@ -260,6 +260,9 @@
     chrome.runtime.sendMessage({ caught }).catch(() => {});
   };
   for (const type of ["mousemove", "mouseout"]) document.addEventListener(type, onMouse, true);
+  chrome.runtime.onMessage.addListener((message, sender, reply) => {
+    if (message.isPopUpOpen) reply(Boolean(gate));
+  });
 
   for (const type of ["yt-navigate-start", "yt-navigate-finish", "popstate", "DOMContentLoaded"]) {
     window.addEventListener(type, update, true);

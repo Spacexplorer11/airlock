@@ -74,6 +74,11 @@ final class Watcher: ObservableObject {
     private func check() {
         guard var current = hold else { return }
         guard LookAway.pid != nil else { return release("LookAway quit") }
+        if chess.isPlaying {
+            if LookAway.isShowingBreak { LookAway.endBreak() }
+            chess.pauseAgain()
+            return release("a chess game started")
+        }
         if Date() >= current.end {
             spent.insert(current.owner)
             return release("\(current.name) outlasted the full break")

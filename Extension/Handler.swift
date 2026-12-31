@@ -1,7 +1,8 @@
 import SafariServices
 
-/// Passes messages from the extension's background script to the Airlock app. SafariServices also
-/// loads AppKit, and without that macOS never delivers the messages.
+/// Passes messages from the extension's background script to the Airlock app. Keep
+/// SFExtensionMessageKey: using it is what links SafariServices, and without that macOS never delivers
+/// the messages.
 final class Handler: NSObject, NSExtensionRequestHandling {
     func beginRequest(with context: NSExtensionContext) {
         let item = context.inputItems.first as? NSExtensionItem

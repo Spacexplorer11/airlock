@@ -37,6 +37,12 @@ async function openCaught({ attempt, screen }, tabId) {
 }
 
 chrome.runtime.onMessage.addListener((message, sender) => {
-  // A "What you doin?" window that was closed without an answer names the Shorts tab itself.
-  if (message.caught) openCaught(message.caught, message.caught.tab ?? sender.tab.id).catch(() => {});
+  if (message.caught) onCaught(message.caught, sender).catch(() => {});
 });
+
+async function onCaught(caught, sender) {
+  // A "What you doin?" window that was closed without an answer names the Shorts tab itself. Asking
+  // the tab fails if it has gone to another site.
+  if (caught.tab && !(await chrome.tabs.sendMessage(caught.tab, { isPopUpOpen: true }))) return;
+  await openCaught(caught, caught.tab ?? sender.tab.id);
+}

@@ -70,7 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        chess.gameEnded()
+        chess.end()
         Log.write("Airlock quit")
     }
 }
